@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#090c10" />
+    <meta name="description" content="Valle Alto: shooter táctico en un mundo abierto de 49 km², en el navegador." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>Valle Alto</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #090c10;
+        color: #f3f6fa;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .hidden { display: none !important; }
+      body.booting > *:not(#boot-splash) {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: flex-end;
+        background: #090c10;
+        transition: opacity 0.5s ease;
+      }
+      #boot-splash.fade-out { opacity: 0; pointer-events: none; }
+      .boot-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #boot-splash::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(0deg, #090c10f2 0%, #090c10c7 32%, #090c1040 62%, #090c1026 100%);
+      }
+      .boot-content { position: relative; z-index: 1; padding: 0 7% 9vh; }
+      .boot-eyebrow { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.28em; color: #f0b243; }
+      .boot-title {
+        margin: 0 0 28px;
+        font-family: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', Impact, sans-serif;
+        font-size: clamp(56px, 10vw, 128px);
+        font-weight: 700;
+        line-height: 0.88;
+        letter-spacing: 0.01em;
+      }
+      .boot-bar { width: min(420px, 80vw); height: 3px; margin-bottom: 10px; background: #ffffff2e; overflow: hidden; }
+      .boot-bar-fill { width: 45%; height: 100%; background: #f0b243; animation: boot-slide 1.1s ease-in-out infinite; }
+      .boot-sub { min-height: 20px; font-size: 13px; color: #d7dde4; }
+      @keyframes boot-slide {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(320%); }
+      }
+      @media (max-width: 650px) { .boot-content { padding: 0 24px 12vh; } }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-splash { transition: none; }
+        .boot-bar-fill { animation: none; width: 100%; }
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-BH3q937A.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-B_7aj3P4.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BpMbJrPJ.css">
+  </head>
+  <body class="booting">
+    <div id="boot-splash" role="status" aria-label="Cargando Valle Alto">
+      <img id="boot-image" class="boot-image" width="1280" height="720" alt="" fetchpriority="high" />
+      <script>
+        // One cover at random per load; set before the game script so it paints first.
+        document.getElementById('boot-image').src = './assets/cover-' + ['orilla', 'pueblo', 'cresta'][Math.floor(Math.random() * 3)] + '.webp';
+      </script>
+      <div class="boot-content">
+        <p class="boot-eyebrow">OPERACIÓN TÁCTICA · 49 KM²</p>
+        <h1 class="boot-title">VALLE<br />ALTO</h1>
+        <div class="boot-bar"><div class="boot-bar-fill"></div></div>
+        <div class="boot-sub">Cargando terreno, física y modelos 3D...</div>
+      </div>
+    </div>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Damage / low health / muzzle vignette -->
+    <div id="damage-overlay"></div>
+
+    <!-- Simulated VR FPV Drone Goggles Overlay -->
+    <div id="vr-goggles-overlay" class="hidden">
+      <div class="vr-scanlines"></div>
+      <div class="vr-mask"></div>
+      <div class="vr-osd">
+        <div class="vr-top-left">
+          <div class="vr-tag">FPV-VR LINK · 5.8 GHz</div>
+          <div id="vr-signal">SEÑAL: 100%</div>
+          <div id="vr-battery">BATERÍA: 100%</div>
+        </div>
+        <div class="vr-top-right">
+          <div id="vr-alt">ALT AGL: 0 m</div>
+          <div id="vr-speed">VEL: 0 KM/H</div>
+          <div id="vr-mode">MODO: ÓPTICO [V]</div>
+        </div>
+        <div class="vr-horizon" id="vr-horizon">
+          <div class="vr-h-left"></div>
+          <div class="vr-h-center">+</div>
+          <div class="vr-h-right"></div>
+        </div>
+        <div class="vr-bottom">
+          <div id="vr-payload">GRANADAS: 2/2 [CLICK IZQ] · [CLICK DER] ZOOM · [K] KAMIKAZE</div>
+          <div class="vr-hint">[WASD] Volar · [Espacio/Ctrl] Altura · [Shift] Turbo · [V] Térmica FLIR · [R] Recargar · [F] Salir VR</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sniper scope overlay -->
+    <div id="sniper-scope" class="hidden">
+      <div class="scope-ring">
+        <div class="scope-line-h"></div>
+        <div class="scope-line-v"></div>
+        <div class="scope-mildots-h">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="scope-mildots-v">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="scope-rangefinder" id="scope-range">--- m</div>
+      </div>
+    </div>
+
+    <!-- Tactical HUD -->
+    <div id="hud" class="hidden">
+      <!-- Top Compass -->
+      <div id="compass-container">
+        <div id="compass-strip"></div>
+        <div id="compass-center-mark"></div>
+        <div id="compass-heading">000° N</div>
+      </div>
+
+      <!-- Mission Tracker (Top Left) -->
+      <div id="mission-panel">
+        <div class="panel-label">OPERACIÓN ACTIVA</div>
+        <div id="mission-title">Cargando misión...</div>
+        <div id="mission-desc"></div>
+        <div id="mission-meta">
+          <span id="mission-dist">--- m</span>
+          <span id="mission-progress"></span>
+        </div>
+      </div>
+
+      <!-- Stats / Score (Top Right) -->
+      <div id="stats-panel">
+        <div class="stat-row"><span class="stat-k">HORA [G]</span><span id="stat-time">17:15</span></div>
+        <div class="stat-row"><span class="stat-k">MISIONES</span><span id="stat-missions">0</span></div>
+        <div class="stat-row"><span class="stat-k">BAJAS</span><span id="stat-kills">0</span></div>
+        <div class="stat-row"><span class="stat-k">ALTITUD</span><span id="stat-alt">0 m</span></div>
+        <div class="stat-row"><span class="stat-k">FPS</span><span id="stat-fps">60</span></div>
+      </div>
+
+      <!-- Kill Feed / Notifications -->
+      <div id="feed-container"></div>
+
+      <!-- Center Crosshair & Hitmarker -->
+      <div id="crosshair">
+        <div class="ch-line ch-top"></div>
+        <div class="ch-line ch-bottom"></div>
+        <div class="ch-line ch-left"></div>
+        <div class="ch-line ch-right"></div>
+        <div class="ch-dot"></div>
+      </div>
+      <div id="hitmarker">
+        <div class="hm-l hm-tl"></div>
+        <div class="hm-l hm-tr"></div>
+        <div class="hm-l hm-bl"></div>
+        <div class="hm-l hm-br"></div>
+      </div>
+
+      <!-- Interaction Prompt -->
+      <div id="interact-prompt" class="hidden">
+        <span class="key-badge">E</span>
+        <span id="interact-text">Interactuar</span>
+      </div>
+
+      <div id="jam-badge" class="hidden" role="status">INTERFERENCIA · sin drones ni radio</div>
+
+      <!-- Vehicle HUD -->
+      <div id="vehicle-hud" class="hidden">
+        <div class="veh-speed"><span id="veh-kmh">0</span> <small>KM/H</small></div>
+        <div id="veh-fuel" class="veh-fuel"></div>
+        <div id="veh-hint" class="veh-hint">[W/S] Acelerar/Frenar · [A/D] Girar · [Espacio] Freno mano · [C] Cámara · [E] Salir</div>
+      </div>
+
+      <!-- Bottom Left: Health, Stamina & Minimap -->
+      <div id="bottom-left">
+        <div id="minimap-wrap">
+          <canvas id="minimap-canvas" width="164" height="164"></canvas>
+          <div class="minimap-tag">M: MAPA 49 km²</div>
+        </div>
+        <div id="vitals-panel">
+          <div class="vital-row">
+            <span class="vital-label">SALUD</span>
+            <div class="vital-bar"><div id="health-fill"></div></div>
+            <span id="health-val">100</span>
+          </div>
+          <div class="vital-row">
+            <span class="vital-label">RESIST.</span>
+            <div class="vital-bar stamina"><div id="stamina-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Right: Weapon & Ammo -->
+      <div id="weapon-panel">
+        <div id="weapon-slots">
+          <span class="w-slot active" data-slot="0">1 M4A1</span>
+          <span class="w-slot" data-slot="1">2 M24</span>
+          <span class="w-slot" data-slot="2">3 M9-S</span>
+          <span class="w-slot" data-slot="3">4 12G</span>
+          <span class="w-slot" data-slot="4">5 CUCHILLO</span>
+          <span class="w-slot" data-slot="5">6 FRAG</span>
+          <span class="w-slot" data-slot="6">7 C4</span>
+        </div>
+        <div id="weapon-name">M4A1 TACTICAL</div>
+        <div id="ammo-display">
+          <span id="ammo-mag">30</span>
+          <span class="ammo-sep">/</span>
+          <span id="ammo-res">180</span>
+        </div>
+        <div id="weapon-status"></div>
+      </div>
+    </div>
+
+    <!-- Fullscreen 49 km² Topographic Tactical Map (M) -->
+    <div id="tactical-map-overlay" class="hidden">
+      <div class="map-modal">
+        <div class="map-header">
+          <div>
+            <h2>MAPA TÁCTICO — VALLE ALTO (7 × 7 KM · 49 KM²)</h2>
+            <p>Carretera Nacional N-49 · Núcleo Urbano · Puestos de Montaña · Misiones Dinámicas</p>
+          </div>
+          <button id="btn-close-map" class="tactical-btn">CERRAR [M]</button>
+        </div>
+        <div class="map-body">
+          <canvas id="fullmap-canvas" width="760" height="760"></canvas>
+          <div class="map-legend">
+            <h3>LEYENDA</h3>
+            <div class="legend-item"><span class="dot player"></span> Operador (tú)</div>
+            <div class="legend-item"><span class="dot vehicle"></span> Todoterreno 4×4</div>
+            <div class="legend-item"><span class="dot mission"></span> Objetivo activo</div>
+            <div class="legend-item"><span class="dot village"></span> Valle Alto (Pueblo)</div>
+            <div class="legend-item"><span class="dot house"></span> Cabañas / Puestos</div>
+            <div class="legend-item"><span class="dot road"></span> Carretera N-49</div>
+            <hr />
+            <div id="map-coords">Pos: 0m, 0m · Alt: 0m</div>
+            <div id="map-mission-info"></div>
+            <button id="btn-teleport-veh" class="tactical-btn secondary" style="margin-top: 12px; width: 100%;">
+              SOLICITAR 4×4 CERCA
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title screen / pause overlay -->
+    <div id="menu-overlay">
+      <nav class="menu-tools" aria-label="Opciones">
+        <button type="button" class="icon-button" id="btn-help" aria-label="Ayuda y controles" title="Ayuda y controles (F1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1 1-1.1 1.8M12 17h.01"/></svg></button>
+        <button type="button" class="icon-button" id="btn-settings" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <button type="button" class="icon-button" id="btn-fullscreen" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      </nav>
+      <section class="menu-intro" aria-labelledby="game-title">
+        <p class="menu-eyebrow">OPERACIÓN TÁCTICA · 49 KM²</p>
+        <h1 id="game-title">VALLE <em>ALTO</em></h1>
+        <p class="menu-copy">Montañas, bosque, la carretera N-49 y un pueblo por liberar.<br />Entra a pie, en 4×4 o con el dron.</p>
+        <div class="menu-actions">
+          <button id="btn-play" class="tactical-btn primary">DESPLEGAR EN EL VALLE</button>
+          <button id="btn-respawn" class="tactical-btn secondary hidden">REINICIAR OPERACIÓN</button>
+        </div>
+        <p id="loading-status" role="status">Generando terreno 49 km² y texturas PBR...</p>
+        <p class="keyboard-hint"><span><kbd>WASD</kbd> moverse</span><span><kbd>E</kbd> usar</span><span><kbd>M</kbd> mapa</span><span><kbd>ESC</kbd> pausa</span><span><kbd>F1</kbd> ayuda</span></p>
+      </section>
+    </div>
+
+    <dialog id="settings-dialog" class="panel-dialog" aria-labelledby="settings-title">
+      <header class="dialog-header">
+        <div><p class="menu-eyebrow">AJUSTES</p><h2 id="settings-title">Configuración</h2></div>
+        <button type="button" class="icon-button" id="btn-settings-close" data-close aria-label="Cerrar ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div class="settings-body">
+        <div class="settings-nav" role="tablist" aria-label="Apartados de configuración">
+          <button type="button" role="tab" id="tab-graphics" aria-controls="panel-graphics" aria-selected="true">Gráficos</button>
+          <button type="button" role="tab" id="tab-sound" aria-controls="panel-sound" aria-selected="false" tabindex="-1">Sonido</button>
+          <button type="button" role="tab" id="tab-controls" aria-controls="panel-controls" aria-selected="false" tabindex="-1">Controles</button>
+        </div>
+        <div class="settings-panels">
+          <section class="settings-panel" id="panel-graphics" role="tabpanel" aria-labelledby="tab-graphics">
+            <label for="select-quality">Calidad gráfica</label>
+            <select id="select-quality">
+              <option value="balanced" selected>Balanceado (60 FPS)</option>
+              <option value="high">Alta fidelidad</option>
+              <option value="performance">Rendimiento</option>
+            </select>
+            <label for="select-antialias">Suavizado de bordes</label>
+            <select id="select-antialias">
+              <option value="on" selected>Activado (MSAA 4×)</option>
+              <option value="off">Desactivado (más FPS)</option>
+            </select>
+            <label for="select-weather">Clima / hora</label>
+            <select id="select-weather">
+              <option value="golden" selected>Atardecer dorado</option>
+              <option value="noon">Mediodía despejado</option>
+              <option value="dawn">Amanecer alpino</option>
+              <option value="foggy">Niebla de montaña</option>
+            </select>
+          </section>
+          <section class="settings-panel off" id="panel-sound" role="tabpanel" aria-labelledby="tab-sound">
+            <label for="input-volume">Volumen <output id="volume-value" for="input-volume">100 %</output></label>
+            <input id="input-volume" type="range" min="0" max="100" step="5" value="100" />
+          </section>
+          <section class="settings-panel off" id="panel-controls" role="tabpanel" aria-labelledby="tab-controls">
+            <label for="input-sens">Sensibilidad de la mirada</label>
+            <input id="input-sens" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+            <label for="select-touch">Controles en pantalla</label>
+            <select id="select-touch">
+              <option value="auto" selected>Automático</option>
+              <option value="on">Mostrar siempre</option>
+              <option value="off">Ocultar</option>
+            </select>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="help-dialog" class="panel-dialog" aria-labelledby="help-title">
+      <header class="dialog-header">
+        <div><p class="menu-eyebrow">VALLE ALTO</p><h2 id="help-title">Ayuda y controles</h2></div>
+        <button type="button" class="icon-button" data-close aria-label="Cerrar la ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div class="settings-body">
+        <div class="settings-nav" role="tablist" aria-label="Apartados de la ayuda">
+          <button type="button" role="tab" id="tab-help-foot" aria-controls="help-foot" aria-selected="true">A pie</button>
+          <button type="button" role="tab" id="tab-help-weapons" aria-controls="help-weapons" aria-selected="false" tabindex="-1">Armas</button>
+          <button type="button" role="tab" id="tab-help-rides" aria-controls="help-rides" aria-selected="false" tabindex="-1">4×4 y dron</button>
+          <button type="button" role="tab" id="tab-help-play" aria-controls="help-play" aria-selected="false" tabindex="-1">Cómo jugar</button>
+        </div>
+        <div class="settings-panels">
+          <section class="settings-panel" id="help-foot" role="tabpanel" aria-labelledby="tab-help-foot" tabindex="0">
+            <p class="touch-guide">En pantalla táctil: palanca para moverte (empuja al máximo para correr), arrastra para mirar y usa los botones para disparar, apuntar, saltar y usar.</p>
+            <ul class="control-guide">
+              <li><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span>Moverse</li>
+              <li><span><kbd>Ratón</kbd></span>Mirar</li>
+              <li><span><kbd>Shift</kbd></span>Esprintar (hacia delante)</li>
+              <li><span><kbd>Ctrl</kbd> <kbd>C</kbd></span>Agacharse</li>
+              <li><span><kbd>Espacio</kbd></span>Saltar</li>
+              <li><span><kbd>E</kbd></span>Usar, subir al coche</li>
+              <li><span><kbd>M</kbd></span>Mapa táctico</li>
+              <li><span><kbd>N</kbd></span>Visión nocturna</li>
+              <li><span><kbd>I</kbd></span>Infrarrojos (calor en blanco)</li>
+              <li><span><kbd>T</kbd></span>Cambiar el clima</li>
+              <li><span><kbd>G</kbd></span>Avanzar dos horas</li>
+              <li><span><kbd>Esc</kbd></span>Pausa</li>
+              <li><span><kbd>F1</kbd></span>Esta ayuda</li>
+              <li><span><kbd>F2</kbd></span>Panel de ajuste visual</li>
+              <li><span><kbd>F4</kbd></span>Depurar: marcar enemigos en el mapa</li>
+              <li><span><kbd>º</kbd></span>Copiar coordenadas</li>
+            </ul>
+          </section>
+          <section class="settings-panel off" id="help-weapons" role="tabpanel" aria-labelledby="tab-help-weapons" tabindex="0">
+            <ul class="control-guide">
+              <li><span><kbd>Clic</kbd></span>Disparar o lanzar</li>
+              <li><span><kbd>Clic der.</kbd></span>Apuntar</li>
+              <li><span><kbd>R</kbd></span>Recargar</li>
+              <li><span><kbd>Rueda</kbd></span>Cambiar de arma; apuntando con el M24, zoom</li>
+              <li><span><kbd>1</kbd></span>Fusil M4A1</li>
+              <li><span><kbd>2</kbd></span>Francotirador M24</li>
+              <li><span><kbd>3</kbd></span>Pistola M9 con silenciador</li>
+              <li><span><kbd>4</kbd></span>Escopeta recortada</li>
+              <li><span><kbd>5</kbd></span>Cuchillo</li>
+              <li><span><kbd>6</kbd></span>Granada de fragmentación</li>
+              <li><span><kbd>7</kbd></span>Explosivo C4</li>
+              <li><span><kbd>8</kbd></span>Lanzacohetes RPG</li>
+            </ul>
+            <p class="help-note">La granada estalla a los 3,5 segundos. El C4 se queda pegado donde cae y solo estalla con el mando: clic derecho con el C4 en la mano. Ambos también te hieren si estás cerca.</p>
+            <p class="help-note">El cohete estalla al chocar. Un impacto directo derriba el helicóptero de refuerzos o destruye el camión blindado. El cohete y el C4 revientan los coches; las granadas los dañan (con averías, humo y fuga de combustible) y rematan a los ya tocados. El incendio es mayor cuanto más combustible lleven. Tu helicóptero también: aguanta bastantes disparos, pero dañado pierde potencia, combustible y echa humo, y si cae en vuelo no sobrevives. Bidones y generadores estallan con la llama de una explosión (granada, C4, cohete o un coche ardiendo), no con disparos normales. Llevas cinco y recargar es lento.</p>
+          </section>
+          <section class="settings-panel off" id="help-rides" role="tabpanel" aria-labelledby="tab-help-rides" tabindex="0">
+            <h3>Combustible</h3>
+            <p class="help-note">Cada vehículo gasta como el real y se encuentra con el depósito a medias o casi vacío. Repostan parados en la gasolinera de la N-49, en Valle Alto. El helicóptero reposta posado en su plataforma, en la explanada tras la iglesia; si se queda seco en el aire, baja en autorrotación. Si estallan los bidones del depósito, ya no se puede repostar ahí.</p>
+            <h3>Guerra electrónica</h3>
+            <p class="help-note">El enemigo lo tiene en la plaza de Valle Alto, escuchando: si tu dron ronda cerca te localiza, y si se acerca interfiere a ráfagas. Súbete con <kbd>E</kbd> para capturarlo; después se conduce como los demás. <kbd>X</kbd> cambia entre apagado, escucha (marca en el mapa a operadores de drones y emisores hasta 700 m, sin delatarte) e interferencia (250 m sin drones, radio ni detonador, pero el enemigo localiza tu emisión y va a por el vehículo). El modo se mantiene si te bajas. Sus antenas son frágiles (disparos, explosiones o soldados que lleguen hasta él); sin ellas el equipo no funciona. El equipo enemigo escucha tu dron para localizarte e interfiere a ráfagas si se le acerca.</p>
+            <h3>Todoterreno</h3>
+            <ul class="control-guide">
+              <li><span><kbd>E</kbd></span>Subir o bajar</li>
+              <li><span><kbd>W</kbd> <kbd>S</kbd></span>Acelerar y frenar</li>
+              <li><span><kbd>A</kbd> <kbd>D</kbd></span>Girar</li>
+              <li><span><kbd>Espacio</kbd></span>Freno de mano</li>
+              <li><span><kbd>C</kbd></span>Cambiar la cámara</li>
+            </ul>
+            <h3>Dron FPV</h3>
+            <ul class="control-guide">
+              <li><span><kbd>F</kbd></span>Lanzar el dron o volver</li>
+              <li><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span>Volar</li>
+              <li><span><kbd>Espacio</kbd></span>Subir</li>
+              <li><span><kbd>Ctrl</kbd> <kbd>C</kbd></span>Bajar</li>
+              <li><span><kbd>Shift</kbd></span>Turbo (gasta más batería)</li>
+              <li><span><kbd>Clic</kbd></span>Soltar granada</li>
+              <li><span><kbd>Clic der.</kbd></span>Zoom</li>
+              <li><span><kbd>V</kbd></span>Cámara térmica</li>
+              <li><span><kbd>R</kbd></span>Recargar junto a tu operador</li>
+              <li><span><kbd>K</kbd></span>Detonarlo (kamikaze)</li>
+            </ul>
+            <p class="help-note">El dron lleva dos granadas y diez minutos de batería. No dispara balas.</p>
+          </section>
+          <section class="settings-panel off" id="help-play" role="tabpanel" aria-labelledby="tab-help-play" tabindex="0">
+            <p class="help-note">La operación activa aparece arriba a la izquierda, con su distancia. El mapa táctico muestra el objetivo.</p>
+            <h3>Misiones</h3>
+            <ul class="help-list"><li><strong>Liberar un punto:</strong> neutraliza a la escuadra enemiga.</li><li><strong>Convoy N-49:</strong> destruye el camión blindado.</li><li><strong>Inteligencia:</strong> recupera la caja cifrada pulsando <kbd>E</kbd> junto al terminal dorado.</li><li><strong>Contrato:</strong> elimina al comandante de boina roja.</li></ul>
+            <h3>Consejos</h3>
+            <ul class="help-list"><li>El helicóptero de refuerzos echa humo cuando va tocado. Un cohete lo derriba; un disparo a la cabina mata al piloto, aterriza solo y puedes pilotarlo.</li><li>Los refuerzos se suman a los enemigos que hay que abatir.</li><li>Tranquilos, los enemigos apenas sacan algún dron de patrulla. En alerta, cada uno lanza el suyo: buscan en espiral desde donde te vieron por última vez y, cuando te encuentran, te siguen y atacan. Cada enemigo lleva cuatro en total.</li><li>Los drones enemigos dejan de funcionar si abates a su operador.</li><li>En el bosque las aves pueden salir volando a tu paso.</li></ul>
+            <h3>Créditos</h3>
+            <p class="help-note">Humvee: adaptado de un modelo de madtrollstudio (vía Poly Pizza), licencia CC BY 3.0.</p>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+  </body>
+</html>

@@ -1,0 +1,186 @@
+{
+  "bramble_thicket": {
+    "file": "./models/bramble_thicket.glb",
+    "clips": [],
+    "states": {}
+  },
+  "bush_alpine": {
+    "file": "./models/bush_alpine.glb",
+    "clips": [],
+    "states": {}
+  },
+  "car_4x4": {
+    "file": "./models/car_4x4.glb",
+    "clips": [],
+    "states": {}
+  },
+  "car_pickup": {
+    "file": "./models/car_pickup.glb",
+    "clips": [],
+    "states": {}
+  },
+  "car_sedan": {
+    "file": "./models/car_sedan.glb",
+    "clips": [],
+    "states": {}
+  },
+  "drone": {
+    "file": "./models/drone.glb",
+    "clips": [
+      {
+        "name": "PropHub_0Action_PropHub_0",
+        "state": "hover",
+        "duration": 0.667,
+        "loop": true
+      },
+      {
+        "name": "PropHub_1Action_PropHub_1",
+        "state": "hover",
+        "duration": 0.667,
+        "loop": true
+      },
+      {
+        "name": "PropHub_2Action_PropHub_2",
+        "state": "hover",
+        "duration": 0.667,
+        "loop": true
+      },
+      {
+        "name": "PropHub_3Action_PropHub_3",
+        "state": "hover",
+        "duration": 0.667,
+        "loop": true
+      }
+    ],
+    "states": {
+      "hover": "PropHub_0Action_PropHub_0"
+    }
+  },
+  "fallen_log": {
+    "file": "./models/fallen_log.glb",
+    "clips": [],
+    "states": {}
+  },
+  "fern_alpine": {
+    "file": "./models/fern_alpine.glb",
+    "clips": [],
+    "states": {}
+  },
+  "ground_leaves": {
+    "file": "./models/ground_leaves.glb",
+    "clips": [],
+    "states": {}
+  },
+  "ground_leaves_dense": {
+    "file": "./models/ground_leaves_dense.glb",
+    "clips": [],
+    "states": {}
+  },
+  "ground_leaves_sparse": {
+    "file": "./models/ground_leaves_sparse.glb",
+    "clips": [],
+    "states": {}
+  },
+  "pistol": {
+    "file": "./models/pistol.glb",
+    "clips": [],
+    "states": {}
+  },
+  "rifle": {
+    "file": "./models/rifle.glb",
+    "clips": [],
+    "states": {}
+  },
+  "rock_granite": {
+    "file": "./models/rock_granite.glb",
+    "clips": [],
+    "states": {}
+  },
+  "rock_river": {
+    "file": "./models/rock_river.glb",
+    "clips": [],
+    "states": {}
+  },
+  "rock_slate": {
+    "file": "./models/rock_slate.glb",
+    "clips": [],
+    "states": {}
+  },
+  "scrub_heather": {
+    "file": "./models/scrub_heather.glb",
+    "clips": [],
+    "states": {}
+  },
+  "shotgun": {
+    "file": "./models/shotgun.glb",
+    "clips": [],
+    "states": {}
+  },
+  "sniper": {
+    "file": "./models/sniper.glb",
+    "clips": [],
+    "states": {}
+  },
+  "soldier": {
+    "file": "./models/soldier.glb",
+    "clips": [
+      {
+        "name": "AimFire_SoldierArmature",
+        "state": "fire",
+        "duration": 0.958,
+        "loop": true
+      },
+      {
+        "name": "Death_SoldierArmature",
+        "state": "death",
+        "duration": 1.375,
+        "loop": false
+      },
+      {
+        "name": "DeathFront_SoldierArmature",
+        "state": "death",
+        "duration": 1.375,
+        "loop": false
+      },
+      {
+        "name": "DeathSide_SoldierArmature",
+        "state": "death",
+        "duration": 1.375,
+        "loop": false
+      },
+      {
+        "name": "Idle_SoldierArmature",
+        "state": "idle",
+        "duration": 1.458,
+        "loop": true
+      },
+      {
+        "name": "Run_SoldierArmature",
+        "state": "run",
+        "duration": 0.958,
+        "loop": true
+      }
+    ],
+    "states": {
+      "fire": "AimFire_SoldierArmature",
+      "death": "Death_SoldierArmature",
+      "idle": "Idle_SoldierArmature",
+      "run": "Run_SoldierArmature"
+    }
+  },
+  "tree_birch": {
+    "file": "./models/tree_birch.glb",
+    "clips": [],
+    "states": {}
+  },
+  "tree_oak": {
+    "file": "./models/tree_oak.glb",
+    "clips": [],
+    "states": {}
+  },
+  "tree_pine": {
+    "file": "./models/tree_pine.glb",
+    "clips": [],
+    "states": {}
+  }
+}

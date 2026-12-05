@@ -1,0 +1,12 @@
+{
+  "title": "Valle Alto",
+  "author": "dperezcabrera",
+  "category": "Acción",
+  "description": "Explora el valle en un juego táctico en primera persona.",
+  "tags": [
+    "FPS",
+    "Táctico",
+    "3D"
+  ],
+  "cover": "./assets/cover-pueblo.webp"
+}
