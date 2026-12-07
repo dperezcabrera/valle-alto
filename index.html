@@ -64,10 +64,10 @@
         .boot-bar-fill { animation: none; width: 100%; }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-BH3q937A.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-B_7aj3P4.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BpMbJrPJ.css">
     <script data-goatcounter-settings='{"allow_frame":true}' data-goatcounter="https://dperezcabrera.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+    <script type="module" crossorigin src="./assets/index-egnXznlq.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-JYvlxSD9.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DsQGkFhm.css">
   </head>
   <body class="booting">
     <div id="boot-splash" role="status" aria-label="Cargando Valle Alto">
@@ -141,7 +141,7 @@
 
       <!-- Mission Tracker (Top Left) -->
       <div id="mission-panel">
-        <div class="panel-label">OPERACIÓN ACTIVA</div>
+        <div class="panel-label">OBJETIVO MÁS CERCANO</div>
         <div id="mission-title">Cargando misión...</div>
         <div id="mission-desc"></div>
         <div id="mission-meta">
@@ -153,7 +153,7 @@
       <!-- Stats / Score (Top Right) -->
       <div id="stats-panel">
         <div class="stat-row"><span class="stat-k">HORA [G]</span><span id="stat-time">17:15</span></div>
-        <div class="stat-row"><span class="stat-k">MISIONES</span><span id="stat-missions">0</span></div>
+        <div class="stat-row"><span class="stat-k">RECURSOS</span><span id="stat-missions">0</span></div>
         <div class="stat-row"><span class="stat-k">BAJAS</span><span id="stat-kills">0</span></div>
         <div class="stat-row"><span class="stat-k">ALTITUD</span><span id="stat-alt">0 m</span></div>
         <div class="stat-row"><span class="stat-k">FPS</span><span id="stat-fps">60</span></div>
@@ -186,11 +186,26 @@
       <div id="jam-badge" class="hidden" role="status">INTERFERENCIA · sin drones ni radio</div>
 
       <!-- Vehicle HUD -->
-      <div id="vehicle-hud" class="hidden">
-        <div class="veh-speed"><span id="veh-kmh">0</span> <small>KM/H</small></div>
-        <div id="veh-fuel" class="veh-fuel"></div>
-        <div id="veh-hint" class="veh-hint">[W/S] Acelerar/Frenar · [A/D] Girar · [Espacio] Freno mano · [C] Cámara · [E] Salir</div>
-      </div>
+      <!-- Centre left: the vehicle or helicopter being driven -->
+      <section id="vehicle-hud" class="hidden" aria-label="Vehículo">
+        <div class="veh-head">
+          <span id="veh-name" class="panel-label">VEHÍCULO</span>
+          <span class="veh-speed"><span id="veh-kmh">0</span> <small>KM/H</small></span>
+        </div>
+        <div class="vital-row">
+          <span class="vital-label">CHASIS</span>
+          <div class="vital-bar"><div id="veh-hull-fill" class="veh-fill"></div></div>
+          <span id="veh-hull-val" class="veh-val">100</span>
+        </div>
+        <div class="vital-row">
+          <span class="vital-label">COMBUST.</span>
+          <div class="vital-bar"><div id="veh-fuel-fill" class="veh-fill fuel"></div></div>
+          <span id="veh-fuel-val" class="veh-val">100</span>
+        </div>
+        <p id="veh-fuel" class="veh-detail"></p>
+        <p id="veh-status" class="veh-status"></p>
+        <ul id="veh-controls" class="veh-controls"></ul>
+      </section>
 
       <!-- Bottom Left: Health, Stamina & Minimap -->
       <div id="bottom-left">
@@ -238,7 +253,7 @@
         <div class="map-header">
           <div>
             <h2>MAPA TÁCTICO — VALLE ALTO (7 × 7 KM · 49 KM²)</h2>
-            <p>Carretera Nacional N-49 · Núcleo Urbano · Puestos de Montaña · Misiones Dinámicas</p>
+            <p>Carretera Nacional N-49 · Núcleo Urbano · Puestos de Montaña · Campaña 48 h</p>
           </div>
           <button id="btn-close-map" class="tactical-btn">CERRAR [M]</button>
         </div>
@@ -266,6 +281,7 @@
     <!-- Title screen / pause overlay -->
     <div id="menu-overlay">
       <nav class="menu-tools" aria-label="Opciones">
+        <a class="icon-button" id="link-portal" href="https://dperezcabrera.github.io/games/" aria-label="Volver al portal de juegos" title="Volver al portal de juegos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></a>
         <button type="button" class="icon-button" id="btn-help" aria-label="Ayuda y controles" title="Ayuda y controles (F1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1 1-1.1 1.8M12 17h.01"/></svg></button>
         <button type="button" class="icon-button" id="btn-settings" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         <button type="button" class="icon-button" id="btn-fullscreen" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
@@ -273,10 +289,19 @@
       <section class="menu-intro" aria-labelledby="game-title">
         <p class="menu-eyebrow">OPERACIÓN TÁCTICA · 49 KM²</p>
         <h1 id="game-title">VALLE <em>ALTO</em></h1>
-        <p class="menu-copy">Montañas, bosque, la carretera N-49 y un pueblo por liberar.<br />Entra a pie, en 4×4 o con el dron.</p>
+        <p class="menu-copy">Un valle tomado por el enemigo y 48 horas antes de que lleguen los aliados.<br />Golpea sus recursos y sal antes de que lleguen los refuerzos.</p>
+        <section id="save-summary" class="save-card hidden" aria-labelledby="save-title">
+          <p class="save-card-head"><span id="save-title">Campaña guardada</span><span id="save-age"></span></p>
+          <dl class="save-stats">
+            <div><dt>Recursos destruidos</dt><dd id="save-res"></dd></div>
+            <div><dt>Aliados en</dt><dd id="save-left"></dd></div>
+            <div><dt>Hora en el valle</dt><dd id="save-hour"></dd></div>
+            <div><dt>Bajas</dt><dd id="save-kills"></dd></div>
+          </dl>
+        </section>
         <div class="menu-actions">
           <button id="btn-play" class="tactical-btn primary">DESPLEGAR EN EL VALLE</button>
-          <button id="btn-respawn" class="tactical-btn secondary hidden">REINICIAR OPERACIÓN</button>
+          <button id="btn-respawn" class="tactical-btn secondary hidden">NUEVA CAMPAÑA</button>
         </div>
         <p id="loading-status" role="status">Generando terreno 49 km² y texturas PBR...</p>
         <p class="keyboard-hint"><span><kbd>WASD</kbd> moverse</span><span><kbd>E</kbd> usar</span><span><kbd>M</kbd> mapa</span><span><kbd>ESC</kbd> pausa</span><span><kbd>F1</kbd> ayuda</span></p>
@@ -298,7 +323,8 @@
           <section class="settings-panel" id="panel-graphics" role="tabpanel" aria-labelledby="tab-graphics">
             <label for="select-quality">Calidad gráfica</label>
             <select id="select-quality">
-              <option value="balanced" selected>Balanceado (60 FPS)</option>
+              <option value="auto" selected>Automática (según tu equipo)</option>
+              <option value="balanced">Balanceado (60 FPS)</option>
               <option value="high">Alta fidelidad</option>
               <option value="performance">Rendimiento</option>
             </select>
@@ -333,6 +359,30 @@
       </div>
     </dialog>
 
+    <dialog id="briefing-dialog" class="panel-dialog briefing-dialog" aria-labelledby="briefing-title">
+      <header class="dialog-header">
+        <div><p class="menu-eyebrow">INFORME DE OPERACIÓN · CLASIFICADO</p><h2 id="briefing-title">48 horas en Valle Alto</h2></div>
+        <button type="button" class="icon-button" data-close aria-label="Cerrar el informe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div class="briefing-body" tabindex="0">
+        <h3>Situación</h3>
+        <p>Hace tres semanas, una organización armada tomó el valle en una sola noche. Controla la carretera N-49, el pueblo de Valle Alto y cada aldea, granja, puesto y refugio de las montañas. No es un ejército: es una red de escuadras pequeñas que se sostiene con tres cosas, sus radios, su combustible y sus vehículos.</p>
+        <h3>Tu misión</h3>
+        <p>Dentro de 48 horas las tropas aliadas entrarán en el valle. Hasta entonces estás solo. No vienes a recuperar el territorio, sino a dejar a la organización sorda, quieta y sin respuesta cuando llegue el ataque: cada antena que tires, cada depósito que quemes y cada camión que destruyas o robes es una escuadra que no podrá coordinarse ni moverse.</p>
+        <h3>El enemigo</h3>
+        <p>Cada núcleo tiene su guarnición y sus camionetas. En los más importantes hay camiones, blindados, depósitos de combustible y una antena de radio. Por la N-49 circulan camiones a todas horas. Tranquilos, apenas sacan algún dron de patrulla; en alerta, cada soldado lanza el suyo.</p>
+        <h3>Cómo responden</h3>
+        <p>Si una guarnición te descubre y su radio funciona, pide dos camiones de refuerzos, que tardan un par de minutos en llegar. Si aun así el núcleo se viene abajo, como último recurso llama a un helicóptero con once soldados; solo tienen cinco en todo el valle. Sin antena, o bajo la interferencia de tu vehículo de guerra electrónica, nadie les contesta. Por eso la radio es siempre el primer objetivo.</p>
+        <h3>Sus propios vehículos</h3>
+        <p>Una camioneta, un camión o un helicóptero suyos te permiten acercarte sin levantar sospechas. Una guarnición con radio te pedirá que te identifiques: contesta con <kbd>Y</kbd> y te dejarán pasar mientras no bajes ni dispares. Si te quedas callado, te tomarán por hostil y lanzarán sus drones. Si robaste el vehículo mientras te perseguían, el robo ya se ha comunicado por radio y no colará. Sin radio no pueden preguntar, pero de cerca verán quién conduce.</p>
+        <h3>Golpea y desaparece</h3>
+        <p>No intentes limpiar un pueblo entero: la organización tiene más soldados que tú balas. Elige un objetivo, entra, destrúyelo y sal antes de que lleguen los camiones. Las guarniciones que dejas atrás se recuperan poco a poco, pero lo que destruyes no vuelve. Si caes, volverás al punto de infiltración y la campaña seguirá donde estaba.</p>
+        <h3>Al final</h3>
+        <p>Cuando lleguen los aliados contará una sola cosa: cuántos recursos le quedan a la organización. Mando te irá informando por radio de lo esencial; este informe puedes releerlo en la ayuda.</p>
+      </div>
+      <footer class="dialog-footer"><button type="button" class="tactical-btn primary" data-close>ENTENDIDO</button></footer>
+    </dialog>
+
     <dialog id="help-dialog" class="panel-dialog" aria-labelledby="help-title">
       <header class="dialog-header">
         <div><p class="menu-eyebrow">VALLE ALTO</p><h2 id="help-title">Ayuda y controles</h2></div>
@@ -342,7 +392,11 @@
         <div class="settings-nav" role="tablist" aria-label="Apartados de la ayuda">
           <button type="button" role="tab" id="tab-help-foot" aria-controls="help-foot" aria-selected="true">A pie</button>
           <button type="button" role="tab" id="tab-help-weapons" aria-controls="help-weapons" aria-selected="false" tabindex="-1">Armas</button>
-          <button type="button" role="tab" id="tab-help-rides" aria-controls="help-rides" aria-selected="false" tabindex="-1">4×4 y dron</button>
+          <button type="button" role="tab" id="tab-help-explosives" aria-controls="help-explosives" aria-selected="false" tabindex="-1">Explosivos</button>
+          <button type="button" role="tab" id="tab-help-rides" aria-controls="help-rides" aria-selected="false" tabindex="-1">Vehículos</button>
+          <button type="button" role="tab" id="tab-help-drone" aria-controls="help-drone" aria-selected="false" tabindex="-1">Dron</button>
+          <button type="button" role="tab" id="tab-help-heli" aria-controls="help-heli" aria-selected="false" tabindex="-1">Helicóptero</button>
+          <button type="button" role="tab" id="tab-help-ew" aria-controls="help-ew" aria-selected="false" tabindex="-1">Guerra electrónica</button>
           <button type="button" role="tab" id="tab-help-play" aria-controls="help-play" aria-selected="false" tabindex="-1">Cómo jugar</button>
         </div>
         <div class="settings-panels">
@@ -354,7 +408,7 @@
               <li><span><kbd>Shift</kbd></span>Esprintar (hacia delante)</li>
               <li><span><kbd>Ctrl</kbd> <kbd>C</kbd></span>Agacharse</li>
               <li><span><kbd>Espacio</kbd></span>Saltar</li>
-              <li><span><kbd>E</kbd></span>Usar, subir al coche</li>
+              <li><span><kbd>E</kbd></span>Usar: subir al coche, abrir o cerrar puertas, saquear munición, armas o bidones</li>
               <li><span><kbd>M</kbd></span>Mapa táctico</li>
               <li><span><kbd>N</kbd></span>Visión nocturna</li>
               <li><span><kbd>I</kbd></span>Infrarrojos (calor en blanco)</li>
@@ -378,26 +432,49 @@
               <li><span><kbd>3</kbd></span>Pistola M9 con silenciador</li>
               <li><span><kbd>4</kbd></span>Escopeta recortada</li>
               <li><span><kbd>5</kbd></span>Cuchillo</li>
-              <li><span><kbd>6</kbd></span>Granada de fragmentación</li>
-              <li><span><kbd>7</kbd></span>Explosivo C4</li>
-              <li><span><kbd>8</kbd></span>Lanzacohetes RPG</li>
             </ul>
-            <p class="help-note">La granada estalla a los 3,5 segundos. El C4 se queda pegado donde cae y solo estalla con el mando: clic derecho con el C4 en la mano. Ambos también te hieren si estás cerca.</p>
-            <p class="help-note">El cohete estalla al chocar. Un impacto directo derriba el helicóptero de refuerzos o destruye el camión blindado. El cohete y el C4 revientan los coches; las granadas los dañan (con averías, humo y fuga de combustible) y rematan a los ya tocados. El incendio es mayor cuanto más combustible lleven. Tu helicóptero también: aguanta bastantes disparos, pero dañado pierde potencia, combustible y echa humo, y si cae en vuelo no sobrevives. Bidones y generadores estallan con la llama de una explosión (granada, C4, cohete o un coche ardiendo), no con disparos normales. Llevas cinco y recargar es lento.</p>
+            <p class="help-note">Granada, C4 y lanzacohetes tienen su propio apartado en Explosivos.</p>
+          </section>
+          <section class="settings-panel off" id="help-explosives" role="tabpanel" aria-labelledby="tab-help-explosives" tabindex="0">
+            <h3>Granada de fragmentación</h3>
+            <ul class="control-guide">
+              <li><span><kbd>6</kbd></span>Sacar la granada</li>
+              <li><span><kbd>Clic</kbd></span>Lanzar</li>
+            </ul>
+            <p class="help-note">Estalla a los 3,5 segundos y también te hiere si estás cerca. Daña los coches (averías, humo, fuga de combustible) y remata los ya tocados.</p>
+            <h3>Explosivo C4</h3>
+            <ul class="control-guide">
+              <li><span><kbd>7</kbd></span>Sacar el C4</li>
+              <li><span><kbd>Clic</kbd></span>Lanzar una carga: se queda pegada donde cae</li>
+              <li><span><kbd>Clic der.</kbd></span>Detonar las cargas puestas</li>
+            </ul>
+            <p class="help-note">Solo estalla con el detonador, que no funciona bajo interferencia. Revienta los coches; aléjate antes de detonar. Dos cargas sobre el puente de la N-49 lo tiran (o cuatro cohetes; las granadas no le hacen nada): los convoyes enemigos tienen que dar la vuelta y sus refuerzos llegan por el otro extremo del valle, pero tampoco tú podrás cruzarlo en coche.</p>
+            <h3>Lanzacohetes RPG</h3>
+            <ul class="control-guide">
+              <li><span><kbd>8</kbd></span>Sacar el lanzacohetes</li>
+              <li><span><kbd>Clic der.</kbd></span>Apuntar</li>
+              <li><span><kbd>Clic</kbd></span>Disparar</li>
+              <li><span><kbd>R</kbd></span>Recargar (lento)</li>
+            </ul>
+            <p class="help-note">El cohete estalla al chocar. Un impacto directo derriba el helicóptero de refuerzos, destruye el camión blindado y revienta los coches. Llevas cinco.</p>
+            <h3>Fuego y bidones</h3>
+            <p class="help-note">El incendio de un coche es mayor cuanto más combustible lleve. Bidones y generadores estallan con la llama de una explosión (granada, C4, cohete o un coche ardiendo), no con disparos normales. Tu helicóptero aguanta bastantes disparos, pero dañado pierde potencia y combustible y echa humo; si cae en vuelo no sobrevives.</p>
           </section>
           <section class="settings-panel off" id="help-rides" role="tabpanel" aria-labelledby="tab-help-rides" tabindex="0">
-            <h3>Combustible</h3>
-            <p class="help-note">Cada vehículo gasta como el real y se encuentra con el depósito a medias o casi vacío. Repostan parados en la gasolinera de la N-49, en Valle Alto. El helicóptero reposta posado en su plataforma, en la explanada tras la iglesia; si se queda seco en el aire, baja en autorrotación. Si estallan los bidones del depósito, ya no se puede repostar ahí.</p>
-            <h3>Guerra electrónica</h3>
-            <p class="help-note">El enemigo lo tiene en la plaza de Valle Alto, escuchando: si tu dron ronda cerca te localiza, y si se acerca interfiere a ráfagas. Súbete con <kbd>E</kbd> para capturarlo; después se conduce como los demás. <kbd>X</kbd> cambia entre apagado, escucha (marca en el mapa a operadores de drones y emisores hasta 700 m, sin delatarte) e interferencia (250 m sin drones, radio ni detonador, pero el enemigo localiza tu emisión y va a por el vehículo). El modo se mantiene si te bajas. Sus antenas son frágiles (disparos, explosiones o soldados que lleguen hasta él); sin ellas el equipo no funciona. El equipo enemigo escucha tu dron para localizarte e interfiere a ráfagas si se le acerca.</p>
-            <h3>Todoterreno</h3>
+            <h3>Todoterreno 4×4 y coches</h3>
             <ul class="control-guide">
-              <li><span><kbd>E</kbd></span>Subir o bajar</li>
+              <li><span><kbd>E</kbd></span>Subir o bajar (las camionetas enemigas también se pueden robar)</li>
               <li><span><kbd>W</kbd> <kbd>S</kbd></span>Acelerar y frenar</li>
               <li><span><kbd>A</kbd> <kbd>D</kbd></span>Girar</li>
               <li><span><kbd>Espacio</kbd></span>Freno de mano</li>
               <li><span><kbd>C</kbd></span>Cambiar la cámara</li>
+              <li><span><kbd>Y</kbd></span>Responder a la radio cuando conduces un vehículo enemigo y te piden identificarte</li>
             </ul>
+            <p class="help-note">Desde el mapa (<kbd>M</kbd>) puedes pedir que te acerquen el 4×4, salvo bajo interferencia. Con un vehículo enemigo, si una guarnición con radio te pide identificarte y no respondes con <kbd>Y</kbd>, te tomarán por hostil y lanzarán sus drones.</p>
+            <h3>Combustible</h3>
+            <p class="help-note">Cada vehículo gasta como el real y se encuentra con el depósito a medias o casi vacío. Repostan parados en la gasolinera de la N-49, en Valle Alto. El helicóptero reposta posado en su plataforma, en la explanada tras la iglesia; si se queda seco en el aire, baja en autorrotación. Si estallan los bidones del depósito, ya no se puede repostar ahí. En algunas casas enemigas hay bidones: coge hasta tres con <kbd>E</kbd> (20 L cada uno) y se vacían en el depósito al subir a un vehículo o al helicóptero.</p>
+          </section>
+          <section class="settings-panel off" id="help-drone" role="tabpanel" aria-labelledby="tab-help-drone" tabindex="0">
             <h3>Dron FPV</h3>
             <ul class="control-guide">
               <li><span><kbd>F</kbd></span>Lanzar el dron o volver</li>
@@ -413,12 +490,39 @@
             </ul>
             <p class="help-note">El dron lleva dos granadas y diez minutos de batería. No dispara balas.</p>
           </section>
+          <section class="settings-panel off" id="help-heli" role="tabpanel" aria-labelledby="tab-help-heli" tabindex="0">
+            <h3>Helicóptero UH-60</h3>
+            <ul class="control-guide">
+              <li><span><kbd>E</kbd></span>Subir o bajar</li>
+              <li><span><kbd>Espacio</kbd> <kbd>Q</kbd></span>Subir</li>
+              <li><span><kbd>Shift</kbd> <kbd>Z</kbd></span>Bajar</li>
+              <li><span><kbd>W</kbd> <kbd>S</kbd></span>Avanzar y retroceder</li>
+              <li><span><kbd>A</kbd> <kbd>D</kbd></span>Girar</li>
+              <li><span><kbd>Clic</kbd></span>Minigun</li>
+              <li><span><kbd>X</kbd></span>Desembarcar tropas</li>
+              <li><span><kbd>C</kbd></span>Cambiar la cámara</li>
+            </ul>
+            <p class="help-note">Está en la explanada tras la iglesia de Valle Alto y reposta posado en su plataforma. Los disparos y explosiones lo dañan: tocado sube peor y pierde combustible, y si se queda seco en el aire baja en autorrotación.</p>
+          </section>
+          <section class="settings-panel off" id="help-ew" role="tabpanel" aria-labelledby="tab-help-ew" tabindex="0">
+            <h3>Vehículo de guerra electrónica</h3>
+            <ul class="control-guide">
+              <li><span><kbd>E</kbd></span>Capturarlo, subir o bajar</li>
+              <li><span><kbd>X</kbd></span>Modo: apagado, escucha o interferencia</li>
+              <li><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span>Conducir</li>
+              <li><span><kbd>C</kbd></span>Cambiar la cámara</li>
+            </ul>
+            <p class="help-note">El enemigo lo tiene en la plaza de Valle Alto, escuchando: si tu dron ronda cerca te localiza, y si se acerca interfiere a ráfagas. Súbete con <kbd>E</kbd> para capturarlo; después se conduce como los demás. <kbd>X</kbd> cambia entre apagado, escucha (marca en el mapa a operadores de drones y emisores hasta 700 m, sin delatarte) e interferencia (250 m sin drones, radio ni detonador, pero el enemigo localiza tu emisión y va a por el vehículo). El modo se mantiene si te bajas. Sus antenas son frágiles (disparos, explosiones o soldados que lleguen hasta él); sin ellas el equipo no funciona. El equipo enemigo escucha tu dron para localizarte e interfiere a ráfagas si se le acerca.</p>
+          </section>
           <section class="settings-panel off" id="help-play" role="tabpanel" aria-labelledby="tab-help-play" tabindex="0">
-            <p class="help-note">La operación activa aparece arriba a la izquierda, con su distancia. El mapa táctico muestra el objetivo.</p>
-            <h3>Misiones</h3>
-            <ul class="help-list"><li><strong>Liberar un punto:</strong> neutraliza a la escuadra enemiga.</li><li><strong>Convoy N-49:</strong> destruye el camión blindado.</li><li><strong>Inteligencia:</strong> recupera la caja cifrada pulsando <kbd>E</kbd> junto al terminal dorado.</li><li><strong>Contrato:</strong> elimina al comandante de boina roja.</li></ul>
+            <p class="help-note"><button type="button" class="tactical-btn secondary" id="btn-briefing">LEER EL INFORME DE OPERACIÓN</button></p>
+            <p class="help-note">Te has infiltrado en un valle tomado por el enemigo. Los aliados llegan en 48 horas: hasta entonces, destruye los recursos que necesitarán para responder. El núcleo más cercano con recursos aparece arriba a la izquierda; en el mapa, anillos rojos marcan lo que queda en él.</p>
+            <h3>Campaña</h3>
+            <ul class="help-list"><li><strong>Recursos:</strong> camionetas, camiones, blindados, depósitos de combustible y antenas de radio. Volarlos, quemarlos o llevarte sus vehículos cuenta.</li><li><strong>Guarniciones:</strong> cada núcleo tiene soldados y camionetas (cincuenta en todo el valle, más donde más importa). Golpea y sal: si te detectan piden por radio dos camiones de refuerzos, y si llegados los camiones el núcleo sigue cayendo, como último recurso, un helicóptero con once soldados. Solo tienen cinco helicópteros en toda la campaña.</li><li><strong>Almacenes:</strong> el enemigo guarda munición, armas (granadas, C4 y cohetes) y bidones de combustible dentro de algunas casas, con soldados. Cambian en cada campaña. Con <kbd>E</kbd> junto a las cajas saqueas: la munición llena tus cargadores de reserva, las armas tus explosivos, y los bidones van al depósito. O destrúyelos con una explosión: los bidones arden y el arsenal estalla con todo lo que tenga cerca.</li><li><strong>Polvorines:</strong> siete búnkeres de hormigón junto a otros tantos núcleos, también distintos en cada campaña. Saquéalos con <kbd>E</kbd> desde la puerta (explosivos al completo y dos drones de repuesto, dos veces cada uno) o vuélalos: estallan con mucha fuerza, aunque ya estén vacíos.</li><li><strong>Convoyes:</strong> durante las 48 horas el enemigo trae camiones por la N-49: cinco de munición, drones y armamento, que montan un polvorín nuevo donde llegan, y ocho de soldados, que refuerzan el núcleo más castigado. Interceptas su radio al entrar y quedan marcados en el mapa; cada camión que destruyes en ruta cuenta como recurso.</li><li><strong>Radio:</strong> sin antena, o bajo tu interferencia, no pueden pedir ayuda. Empieza por ahí.</li><li><strong>Carretera:</strong> camiones enemigos circulan por la N-49.</li><li><strong>Partida:</strong> se guarda sola en este navegador. Si caes, vuelves al punto de infiltración y la campaña sigue.</li></ul>
             <h3>Consejos</h3>
-            <ul class="help-list"><li>El helicóptero de refuerzos echa humo cuando va tocado. Un cohete lo derriba; un disparo a la cabina mata al piloto, aterriza solo y puedes pilotarlo.</li><li>Los refuerzos se suman a los enemigos que hay que abatir.</li><li>Tranquilos, los enemigos apenas sacan algún dron de patrulla. En alerta, cada uno lanza el suyo: buscan en espiral desde donde te vieron por última vez y, cuando te encuentran, te siguen y atacan. Cada enemigo lleva cuatro en total.</li><li>Los drones enemigos dejan de funcionar si abates a su operador.</li><li>En el bosque las aves pueden salir volando a tu paso.</li></ul>
+            <ul class="help-list"><li>El helicóptero de refuerzos echa humo cuando va tocado. Un cohete lo derriba; un disparo a la cabina mata al piloto, aterriza solo y puedes pilotarlo.</li><li>Las guarniciones que dejas atrás se recuperan poco a poco.</li><li>Tranquilos, los enemigos apenas sacan algún dron de patrulla. En alerta, cada uno lanza el suyo: buscan en espiral desde donde te vieron por última vez y, cuando te encuentran, te siguen y atacan. Cada enemigo lleva cuatro en total.</li><li>Los drones enemigos dejan de funcionar si abates a su operador.</li><li>Unas pocas guarniciones, distintas en cada campaña, tienen un dron de fibra óptica: va guiado por cable, así que tu interferencia no lo para y tu radiogoniómetro no oye a su piloto. Se reconoce por la bobina blanca bajo el cuerpo. Derríbalo a tiros o abate a su operador.</li><li>En el bosque las aves pueden salir volando a tu paso.</li></ul>
+            <h3>Más juegos</h3>
+            <p class="help-note">Valle Alto forma parte de una colección de juegos para el navegador. <a class="help-link" href="https://dperezcabrera.github.io/games/">Volver al portal de juegos</a></p>
             <h3>Créditos</h3>
             <p class="help-note">Humvee: adaptado de un modelo de madtrollstudio (vía Poly Pizza), licencia CC BY 3.0.</p>
           </section>
