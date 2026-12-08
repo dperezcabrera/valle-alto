@@ -65,9 +65,9 @@
       }
     </style>
     <script data-goatcounter-settings='{"allow_frame":true}' data-goatcounter="https://dperezcabrera.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-    <script type="module" crossorigin src="./assets/index-CdGfp4o7.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-DVi9a22p.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-DsQGkFhm.css">
+    <script type="module" crossorigin src="./assets/index-3-C0pi3V.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-DOhOUNQh.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-WlXpwN5L.css">
   </head>
   <body class="booting">
     <div id="boot-splash" role="status" aria-label="Cargando Valle Alto">
@@ -287,9 +287,9 @@
         <button type="button" class="icon-button" id="btn-fullscreen" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       </nav>
       <section class="menu-intro" aria-labelledby="game-title">
-        <p class="menu-eyebrow">OPERACIÓN TÁCTICA · 49 KM²</p>
+        <p class="menu-eyebrow" id="menu-eyebrow">OPERACIÓN TÁCTICA · 49 KM²</p>
         <h1 id="game-title">VALLE <em>ALTO</em></h1>
-        <p class="menu-copy">Un valle tomado por el enemigo y 48 horas antes de que lleguen los aliados.<br />Golpea sus recursos y sal antes de que lleguen los refuerzos.</p>
+        <p class="menu-copy" id="menu-copy">Un valle tomado por el enemigo y 48 horas antes de la ofensiva.<br />Golpea sus recursos y sal antes de que lleguen los refuerzos.</p>
         <section id="save-summary" class="save-card hidden" aria-labelledby="save-title">
           <p class="save-card-head"><span id="save-title">Campaña guardada</span><span id="save-age"></span></p>
           <dl class="save-stats">
@@ -315,12 +315,22 @@
       </header>
       <div class="settings-body">
         <div class="settings-nav" role="tablist" aria-label="Apartados de configuración">
-          <button type="button" role="tab" id="tab-graphics" aria-controls="panel-graphics" aria-selected="true">Gráficos</button>
+          <button type="button" role="tab" id="tab-game" aria-controls="panel-game" aria-selected="true">Partida</button>
+          <button type="button" role="tab" id="tab-graphics" aria-controls="panel-graphics" aria-selected="false" tabindex="-1">Gráficos</button>
           <button type="button" role="tab" id="tab-sound" aria-controls="panel-sound" aria-selected="false" tabindex="-1">Sonido</button>
           <button type="button" role="tab" id="tab-controls" aria-controls="panel-controls" aria-selected="false" tabindex="-1">Controles</button>
         </div>
         <div class="settings-panels">
-          <section class="settings-panel" id="panel-graphics" role="tabpanel" aria-labelledby="tab-graphics">
+          <section class="settings-panel" id="panel-game" role="tabpanel" aria-labelledby="tab-game">
+            <label for="select-difficulty">Dificultad</label>
+            <select id="select-difficulty" aria-describedby="difficulty-note">
+              <option value="easy" selected>Fácil</option>
+              <option value="medium">Medio</option>
+              <option value="hard">Difícil</option>
+            </select>
+            <p class="help-note" id="difficulty-note">Fácil: las heridas se curan solas si pasas unos segundos sin recibir daño. Medio: no se curan solas. Difícil: no se curan solas, el daño del enemigo es un 33 % mayor y nadie te avisa de que te han visto o de que están en alerta: tienes que darte cuenta tú. En todas, el suministro que suelta un enemigo abatido te cura al pasar por encima. Puedes cambiarla cuando quieras, también en pausa.</p>
+          </section>
+          <section class="settings-panel off" id="panel-graphics" role="tabpanel" aria-labelledby="tab-graphics">
             <label for="select-quality">Calidad gráfica</label>
             <select id="select-quality">
               <option value="auto" selected>Automática (según tu equipo)</option>
@@ -368,7 +378,7 @@
         <h3>Situación</h3>
         <p>Hace tres semanas, una organización armada tomó el valle en una sola noche. Controla la carretera N-49, el pueblo de Valle Alto y cada aldea, granja, puesto y refugio de las montañas. No es un ejército: es una red de escuadras pequeñas que se sostiene con tres cosas, sus radios, su combustible y sus vehículos.</p>
         <h3>Tu misión</h3>
-        <p>Dentro de 48 horas las tropas aliadas entrarán en el valle. Hasta entonces estás solo. No vienes a recuperar el territorio, sino a dejar a la organización sorda, quieta y sin respuesta cuando llegue el ataque: cada antena que tires, cada depósito que quemes y cada camión que destruyas o robes es una escuadra que no podrá coordinarse ni moverse.</p>
+        <p>Dentro de 48 horas empieza la ofensiva aliada sobre el valle. Hasta entonces estás solo. No vienes a recuperar el territorio, sino a dejar a la organización sorda, quieta y sin respuesta cuando llegue el ataque: cada antena que tires, cada depósito que quemes y cada camión que destruyas o robes es una escuadra que no podrá coordinarse ni moverse.</p>
         <h3>El enemigo</h3>
         <p>Cada núcleo tiene su guarnición y sus camionetas. En los más importantes hay camiones, blindados, depósitos de combustible y una antena de radio. Por la N-49 circulan camiones a todas horas. Tranquilos, apenas sacan algún dron de patrulla; en alerta, cada soldado lanza el suyo.</p>
         <h3>Cómo responden</h3>
@@ -378,9 +388,20 @@
         <h3>Golpea y desaparece</h3>
         <p>No intentes limpiar un pueblo entero: la organización tiene más soldados que tú balas. Elige un objetivo, entra, destrúyelo y sal antes de que lleguen los camiones. Las guarniciones que dejas atrás se recuperan poco a poco, pero lo que destruyes no vuelve. Si caes, volverás al punto de infiltración y la campaña seguirá donde estaba.</p>
         <h3>Al final</h3>
-        <p>Cuando lleguen los aliados contará una sola cosa: cuántos recursos le quedan a la organización. Mando te irá informando por radio de lo esencial; este informe puedes releerlo en la ayuda.</p>
+        <p>Cuando empiece la ofensiva contará una sola cosa: cuántos recursos le quedan a la organización. Mando te irá informando por radio de lo esencial; este informe puedes releerlo en la ayuda.</p>
       </div>
       <footer class="dialog-footer"><button type="button" class="tactical-btn primary" data-close>ENTENDIDO</button></footer>
+    </dialog>
+
+    <dialog id="fallen-dialog" class="panel-dialog fallen-dialog" aria-labelledby="fallen-title" aria-describedby="fallen-body">
+      <header class="dialog-header">
+        <div><p class="menu-eyebrow">CAÍDO EN COMBATE</p><h2 id="fallen-title">Te han matado</h2></div>
+      </header>
+      <div class="fallen-body" id="fallen-body">
+        <p>Vuelves al punto de infiltración. La campaña sigue donde estaba: lo que has destruido no vuelve.</p>
+        <p class="fallen-progress" id="fallen-progress"></p>
+      </div>
+      <footer class="dialog-footer"><button type="button" class="tactical-btn primary" data-close>VOLVER AL PUNTO DE INFILTRACIÓN</button></footer>
     </dialog>
 
     <dialog id="help-dialog" class="panel-dialog" aria-labelledby="help-title">
@@ -449,7 +470,7 @@
               <li><span><kbd>Clic</kbd></span>Lanzar una carga: se queda pegada donde cae</li>
               <li><span><kbd>Clic der.</kbd></span>Detonar las cargas puestas</li>
             </ul>
-            <p class="help-note">Solo estalla con el detonador, que no funciona bajo interferencia. Revienta los coches; aléjate antes de detonar. Dos cargas sobre el puente de la N-49 lo tiran (o cuatro cohetes; las granadas no le hacen nada): los convoyes enemigos tienen que dar la vuelta y sus refuerzos llegan por el otro extremo del valle, pero tampoco tú podrás cruzarlo en coche.</p>
+            <p class="help-note">Solo estalla con el detonador, que no funciona bajo interferencia. Revienta los coches; aléjate antes de detonar. Dos cargas sobre el puente de la N-49, o pegadas a una de sus pilas en la garganta (abajo o arriba), lo tiran (o cuatro cohetes; las granadas no le hacen nada): los convoyes enemigos tienen que dar la vuelta y sus refuerzos llegan por el otro extremo del valle, pero tampoco tú podrás cruzarlo en coche.</p>
             <h3>Lanzacohetes RPG</h3>
             <ul class="control-guide">
               <li><span><kbd>8</kbd></span>Sacar el lanzacohetes</li>
@@ -459,7 +480,7 @@
             </ul>
             <p class="help-note">El cohete estalla al chocar. Un impacto directo derriba el helicóptero de refuerzos, destruye el camión blindado y revienta los coches. Llevas cinco.</p>
             <h3>Fuego y bidones</h3>
-            <p class="help-note">El incendio de un coche es mayor cuanto más combustible lleve. Bidones y generadores estallan con la llama de una explosión (granada, C4, cohete o un coche ardiendo), no con disparos normales. Tu helicóptero aguanta bastantes disparos, pero dañado pierde potencia y combustible y echa humo; si cae en vuelo no sobrevives.</p>
+            <p class="help-note">El incendio de un coche es mayor cuanto más combustible lleve. Bidones y generadores estallan con la llama de una explosión (granada, C4, cohete o un coche ardiendo), no con disparos normales. Tu helicóptero aguanta bastantes disparos, pero dañado pierde potencia y combustible y echa humo; si cae en vuelo no sobrevives. Chocar fuerte (a más de unos 20 km/h contra algo sólido) daña coches y camiones; el helicóptero se daña con un golpe fuerte contra el suelo, un edificio o un árbol, pero no al aterrizar con el colectivo.</p>
           </section>
           <section class="settings-panel off" id="help-rides" role="tabpanel" aria-labelledby="tab-help-rides" tabindex="0">
             <h3>Todoterreno 4×4 y coches</h3>
@@ -489,7 +510,7 @@
               <li><span><kbd>R</kbd></span>Recargar junto a tu operador</li>
               <li><span><kbd>K</kbd></span>Detonarlo (kamikaze)</li>
             </ul>
-            <p class="help-note">El dron lleva dos granadas y diez minutos de batería. No dispara balas.</p>
+            <p class="help-note">El dron lleva dos granadas y diez minutos de batería. No dispara balas. Empiezas con tres en la mochila y caben seis: los polvorines dan más.</p>
           </section>
           <section class="settings-panel off" id="help-heli" role="tabpanel" aria-labelledby="tab-help-heli" tabindex="0">
             <h3>Helicóptero UH-60</h3>
@@ -517,9 +538,9 @@
           </section>
           <section class="settings-panel off" id="help-play" role="tabpanel" aria-labelledby="tab-help-play" tabindex="0">
             <p class="help-note"><button type="button" class="tactical-btn secondary" id="btn-briefing">LEER EL INFORME DE OPERACIÓN</button></p>
-            <p class="help-note">Te has infiltrado en un valle tomado por el enemigo. Los aliados llegan en 48 horas: hasta entonces, destruye los recursos que necesitarán para responder. El núcleo más cercano con recursos aparece arriba a la izquierda; en el mapa, anillos rojos marcan lo que queda en él.</p>
+            <p class="help-note">Te has infiltrado en un valle tomado por el enemigo. La ofensiva aliada empieza en 48 horas: hasta entonces, destruye los recursos que necesitarán para responder. El núcleo más cercano con recursos aparece arriba a la izquierda; en el mapa, anillos rojos marcan lo que queda en él.</p>
             <h3>Campaña</h3>
-            <ul class="help-list"><li><strong>Recursos:</strong> camionetas, camiones, blindados, depósitos de combustible y antenas de radio. Volarlos, quemarlos o llevarte sus vehículos cuenta.</li><li><strong>Guarniciones:</strong> cada núcleo tiene soldados y camionetas (cincuenta en todo el valle, más donde más importa). Golpea y sal: si te detectan piden por radio dos camiones de refuerzos: cada uno trae seis soldados, dos drones kamikaze y armamento, que guardan en la casa más cercana a donde descargan (un almacén más que saquear o volar). Un helicóptero con once soldados solo llega como último recurso, cuando al enemigo le quedan menos del 40 % de sus soldados en todo el valle. Solo tienen cinco helicópteros en toda la campaña.</li><li><strong>Almacenes:</strong> el enemigo guarda munición, armas (granadas, C4 y cohetes) y bidones de combustible dentro de algunas casas, con soldados. Cambian en cada campaña. Con <kbd>E</kbd> junto a las cajas saqueas: la munición llena tus cargadores de reserva, las armas tus explosivos, y los bidones van al depósito. O destrúyelos con una explosión: los bidones arden y el arsenal estalla con todo lo que tenga cerca.</li><li><strong>Polvorines:</strong> siete búnkeres de hormigón junto a otros tantos núcleos, también distintos en cada campaña. Saquéalos con <kbd>E</kbd> desde la puerta (explosivos al completo y dos drones de repuesto, dos veces cada uno) o vuélalos: estallan con mucha fuerza, aunque ya estén vacíos.</li><li><strong>Convoyes:</strong> durante las 48 horas el enemigo trae camiones por la N-49: cinco de munición, drones y armamento, que montan un polvorín nuevo donde llegan, y ocho de soldados, que refuerzan el núcleo más castigado. Interceptas su radio al entrar y quedan marcados en el mapa; cada camión que destruyes en ruta cuenta como recurso.</li><li><strong>Radio:</strong> sin antena, o bajo tu interferencia, no pueden pedir ayuda. Empieza por ahí.</li><li><strong>Carretera:</strong> camiones enemigos circulan por la N-49.</li><li><strong>Partida:</strong> se guarda sola en este navegador. Si caes, vuelves al punto de infiltración y la campaña sigue.</li></ul>
+            <ul class="help-list"><li><strong>Recursos:</strong> camionetas, camiones, blindados, depósitos de combustible, antenas de radio, almacenes y polvorines. Volarlos, quemarlos, llevarte sus vehículos o vaciar sus almacenes cuenta.</li><li><strong>Guarniciones:</strong> cada núcleo tiene soldados y camionetas (cincuenta en todo el valle, más donde más importa). Golpea y sal: si te detectan piden por radio dos camiones de refuerzos: cada uno trae seis soldados, dos drones kamikaze y armamento, que guardan en la casa más cercana a donde descargan (un almacén más que saquear o volar). Un helicóptero con once soldados solo llega como último recurso, cuando al enemigo le quedan menos del 40 % de sus soldados en todo el valle. Solo tienen cinco helicópteros en toda la campaña.</li><li><strong>Almacenes:</strong> el enemigo guarda munición, armas (granadas, C4 y cohetes) y bidones de combustible dentro de algunas casas, con soldados. Cambian en cada campaña. Con <kbd>E</kbd> junto a las cajas saqueas: la munición llena tus cargadores de reserva, las armas tus explosivos, y los bidones van al depósito. O destrúyelos con una explosión: los bidones arden y el arsenal estalla con todo lo que tenga cerca. Los que conoces salen en el mapa como cuadrados ámbar: los ves al acercarte a unos 25 m, los papeles de un almacén que vacías o vuelas señalan el más cercano, y algún soldado abatido lleva papeles que señalan otro.</li><li><strong>Polvorines:</strong> siete búnkeres de hormigón junto a otros tantos núcleos, también distintos en cada campaña. Saquéalos con <kbd>E</kbd> desde la puerta (explosivos al completo y dos drones de fibra óptica de repuesto, dos veces cada uno: vuelan por cable, así que la interferencia no los corta ni el enemigo los oye; con interferencia despega uno de fibra si te queda, y sin ella primero los de radio) o vuélalos: estallan con mucha fuerza, aunque ya estén vacíos.</li><li><strong>Convoyes:</strong> durante las 48 horas el enemigo trae camiones por la N-49: cinco de munición, drones y armamento, que montan un polvorín nuevo donde llegan, y ocho de soldados, que refuerzan el núcleo más castigado. Interceptas su radio al entrar y quedan marcados en el mapa; cada camión que destruyes en ruta cuenta como recurso. Un camión que ya ha descargado su escuadra queda vacío: acércate y conduce con <kbd>E</kbd>. Los que circulan llevan tripulación y no se dejan coger.<li><strong>Radio:</strong> sin antena, o bajo tu interferencia, no pueden pedir ayuda. Empieza por ahí.</li><li><strong>Carretera:</strong> camiones enemigos circulan por la N-49.</li><li><strong>Dificultad</strong> (en Ajustes, se puede cambiar en cualquier momento): en Fácil las heridas se curan solas tras unos segundos sin recibir daño; en Medio no se curan solas; en Difícil tampoco, el daño del enemigo (balas, drones y su helicóptero al estrellarse) es un 33 % mayor, y no hay avisos de que te han detectado: ni drones que te graban, ni alertas, ni llamadas de refuerzos interceptadas, ni enemigos alertados en el minimapa. En todas, pasar por encima del suministro que suelta un enemigo abatido te devuelve 30 de salud y munición.</li><li><strong>Partida:</strong> se guarda sola en este navegador. Si caes, vuelves al punto de infiltración y la campaña sigue.</li></ul>
             <h3>Consejos</h3>
             <ul class="help-list"><li>El helicóptero de refuerzos echa humo cuando va tocado. Un cohete lo derriba; un disparo a la cabina mata al piloto, aterriza solo y puedes pilotarlo.</li><li>Las guarniciones que dejas atrás se recuperan poco a poco.</li><li>Tranquilos, los enemigos apenas sacan algún dron de patrulla. En alerta, cada uno lanza el suyo: buscan en espiral desde donde te vieron por última vez y, cuando te encuentran, te siguen y atacan. Cada enemigo lleva cuatro en total.</li><li>Los drones enemigos dejan de funcionar si abates a su operador.</li><li>Unas pocas guarniciones, distintas en cada campaña, tienen un dron de fibra óptica: va guiado por cable, así que tu interferencia no lo para y tu radiogoniómetro no oye a su piloto. Se reconoce por la bobina blanca bajo el cuerpo. Derríbalo a tiros o abate a su operador.</li><li>En el bosque las aves pueden salir volando a tu paso.</li></ul>
             <h3>Más juegos</h3>
